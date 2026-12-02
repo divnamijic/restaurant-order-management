@@ -1,0 +1,372 @@
+:root {
+  --bg: #f5f1ec;
+  --card: #fff;
+  --ink: #141414;
+  --mute: #6b6661;
+  --line: #e2dcd5;
+  --pink: #ff86b7;
+  --pinkink: #141414;
+  --ok: #1f9d63;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101011;
+    --card: #1a1a1c;
+    --ink: #f4f1ee;
+    --mute: #9c968f;
+    --line: #2e2e31;
+    --ok: #3ddc97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101011;
+  --card: #1a1a1c;
+  --ink: #f4f1ee;
+  --mute: #9c968f;
+  --line: #2e2e31;
+  --ok: #3ddc97;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.45 Inter,
+    system-ui,
+    sans-serif;
+}
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 3px solid var(--ink);
+  padding-bottom: 12px;
+}
+h1 {
+  font:
+    400 clamp(44px, 9vw, 88px)/0.95 Anton,
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+h1 span {
+  background: var(--pink);
+  color: var(--pinkink);
+  padding: 0 0.15em;
+}
+h2 {
+  font:
+    400 22px Anton,
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 14px;
+}
+.stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.stat {
+  border: 2px solid var(--ink);
+  padding: 6px 12px;
+  min-width: 92px;
+  background: var(--card);
+}
+.stat b {
+  display: block;
+  font:
+    400 26px Anton,
+    Impact,
+    sans-serif;
+}
+.stat small {
+  color: var(--mute);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+@media (max-width: 820px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+.panel {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  padding: 18px;
+  box-shadow: 6px 6px 0 var(--pink);
+}
+label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mute);
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px solid var(--line);
+  padding: 9px 10px;
+  border-radius: 0;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--pink);
+}
+textarea {
+  resize: vertical;
+  min-height: 56px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.menu {
+  border: 2px solid var(--line);
+  margin-top: 4px;
+}
+.item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.item:last-child {
+  border-bottom: 0;
+}
+.item .n {
+  font-weight: 500;
+}
+.item .p {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.qty {
+  display: flex;
+  align-items: center;
+  border: 2px solid var(--ink);
+}
+.qty button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 18px;
+  cursor: pointer;
+}
+.qty button:hover {
+  background: var(--pink);
+  color: var(--pinkink);
+}
+.qty span {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+}
+.add {
+  display: grid;
+  grid-template-columns: 1fr 90px auto;
+  gap: 8px;
+  margin-top: 8px;
+}
+.btn {
+  font:
+    400 18px Anton,
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--pink);
+  color: var(--pinkink);
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  padding: 9px 12px;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 3px solid var(--ink);
+}
+.total b {
+  font:
+    400 36px Anton,
+    Impact,
+    sans-serif;
+}
+.err {
+  color: #d33;
+  font-size: 13px;
+  min-height: 18px;
+  margin: 8px 0 0;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.tab {
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  padding: 4px 12px;
+  cursor: pointer;
+  font:
+    600 12px Inter,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tab.on {
+  background: var(--pink);
+  color: var(--pinkink);
+}
+.order {
+  border: 2px solid var(--ink);
+  padding: 12px;
+  margin-bottom: 12px;
+  background: var(--bg);
+}
+.order.done {
+  opacity: 0.6;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+}
+.top h3 {
+  margin: 0;
+  font:
+    400 22px Anton,
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+.id {
+  color: var(--mute);
+  font-size: 12px;
+}
+.amt {
+  font:
+    400 24px Anton,
+    Impact,
+    sans-serif;
+  white-space: nowrap;
+}
+.meta {
+  color: var(--mute);
+  font-size: 13px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.lines {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.note {
+  font-style: italic;
+  font-size: 13px;
+  border-left: 3px solid var(--pink);
+  padding-left: 8px;
+  margin: 6px 0;
+}
+.act {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.pill {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border: 2px solid var(--ink);
+}
+.pill.pending {
+  background: var(--pink);
+  color: var(--pinkink);
+}
+.pill.delivered {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.sm {
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  padding: 3px 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.sm:hover {
+  border-color: var(--pink);
+}
+.empty {
+  color: var(--mute);
+  text-align: center;
+  padding: 32px 0;
+}
