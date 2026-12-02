@@ -7,6 +7,7 @@ namespace AbySalto.Junior.Infrastructure.Database
     {
         DbSet<Order> Orders { get; set; }
         DbSet<OrderItem> OrderItems { get; set; }
+        DbSet<MenuItem> MenuItems { get; set; }
     
         Task<int> SaveChangesAsync(
             CancellationToken cancellationToken = default);

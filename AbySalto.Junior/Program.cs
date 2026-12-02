@@ -21,7 +21,7 @@ namespace AbySalto.Junior
             });
 
             builder.Services.AddDbContext<IApplicationDbContext, ApplicationDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseMySql(builder.Configuration.GetConnectionString("DefaultConnection"), new MariaDbServerVersion(new Version(12, 0, 2))));
 
             var app = builder.Build();
 
