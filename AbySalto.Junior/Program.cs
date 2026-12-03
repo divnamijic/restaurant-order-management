@@ -15,6 +15,7 @@ namespace AbySalto.Junior
             builder.Services.AddControllers();
             builder.Services.AddOpenApi();
             builder.Services.AddScoped<MenuItemService>();
+            builder.Services.AddScoped<OrderService>();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
             {
@@ -25,6 +26,8 @@ namespace AbySalto.Junior
                 options.UseMySql(builder.Configuration.GetConnectionString("DefaultConnection"), new MariaDbServerVersion(new Version(12, 0, 2))));
 
             var app = builder.Build();
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
 
             if (app.Environment.IsDevelopment())
             {
@@ -33,7 +36,7 @@ namespace AbySalto.Junior
                 app.UseSwaggerUI(options =>
                 {
                     options.SwaggerEndpoint("/swagger/v1/swagger.json", "v1");
-                    options.RoutePrefix = string.Empty;
+                    options.RoutePrefix = "swagger";
                 });
             }
 

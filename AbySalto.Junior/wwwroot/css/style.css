@@ -370,3 +370,28 @@ textarea {
   text-align: center;
   padding: 32px 0;
 }
+.orders-header {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+
+.orders-header h2 {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.sort-select {
+  width: auto;
+  max-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  background: white;
+}

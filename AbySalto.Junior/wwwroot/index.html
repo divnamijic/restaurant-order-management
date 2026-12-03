@@ -5,8 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Order Tracker</title>
+
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap"
         rel="stylesheet">
+
     <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -14,117 +16,94 @@
     <div class="wrap">
         <header>
             <h1>Order<span>Desk</span></h1>
+
             <div class="stats">
-                <div class="stat"><b id="sTotal">0</b><small>Orders</small></div>
-                <div class="stat"><b id="sPend">0</b><small>Pending</small></div>
-                <div class="stat"><b id="sRev">0</b><small>Delivered €</small></div>
+                <div class="stat">
+                    <b id="sTotal">0</b>
+                    <small>Orders</small>
+                </div>
+
+                <div class="stat">
+                    <b id="sPend">0</b>
+                    <small>Pending</small>
+                </div>
+
+                <div class="stat">
+                    <b id="sRev">0</b>
+                    <small>Completed €</small>
+                </div>
+
             </div>
         </header>
+
         <main>
             <section class="panel">
                 <h2>New order</h2>
-                <label for="name">Customer’s name</label><input id="name" autocomplete="off">
+
+                <label for="name">Customer's name</label>
+                <input id="name" autocomplete="off">
+
                 <div class="row">
-                    <div><label for="phone">Contact number</label><input id="phone" type="tel" autocomplete="off"></div>
-                    <div><label for="pay">Method of payment</label>
+                    <div>
+                        <label for="phone">Contact number</label>
+                        <input id="phone" type="tel" autocomplete="off">
+                    </div>
+
+                    <div>
+                        <label for="pay">Method of payment</label>
                         <select id="pay">
-                            <option>Cash on delivery</option>
-                            <option>Card</option>
-                            <option>Bank transfer</option>
-                            <option>PayPal</option>
+                            <option value="0">Cash</option>
+                            <option value="1">Card</option>
                         </select>
                     </div>
                 </div>
-                <label for="addr">Delivery address</label><input id="addr" autocomplete="off">
-                <label for="note">Note</label><textarea id="note"></textarea>
-                <div class="row">
-                    <div><label for="cur">Currency</label>
-                        <select id="cur">
-                            <option>EUR</option>
-                            <option>USD</option>
-                            <option>GBP</option>
-                            <option>CHF</option>
-                        </select>
-                    </div>
-                    <div></div>
-                </div>
+
+                <label for="addr">Delivery address</label>
+                <input id="addr" autocomplete="off">
+
+                <label for="note">Note</label>
+                <textarea id="note"></textarea>
+
                 <label>Menu items</label>
                 <div class="menu" id="menu"></div>
-                <div class="add">
-                    <input id="newName" placeholder="Add menu item…" autocomplete="off">
-                    <input id="newPrice" type="number" min="0" step="0.01" placeholder="Price">
-                    <button class="btn ghost" id="addItem" type="button">+</button>
+
+                <div class="total">
+                    <span>Order total</span>
+                    <b id="total">0.00 €</b>
                 </div>
-                <div class="total"><span>Order total</span><b id="total">0.00</b></div>
+
                 <p class="err" id="err"></p>
-                <button class="btn" id="save" type="button" style="width:100%">Save order</button>
+
+                <button class="btn" id="save" type="button" style="width:100%">
+                    Save order
+                </button>
             </section>
+
             <section class="panel">
-                <h2>Orders</h2>
-                <div class="tabs" id="tabs">
-                    <button class="tab on" data-f="all">All</button><button class="tab"
-                        data-f="pending">Pending</button><button class="tab" data-f="delivered">Delivered</button>
+                <div class="orders-header">
+                    <h2>Orders</h2>
+
+                    <div class="sort-controls">
+                        <select id="sortOrders">
+                            <option value="newest">Newest first</option>
+                            <option value="highest">Highest total first</option>
+                            <option value="lowest">Lowest total first</option>
+                        </select>
+                    </div>
                 </div>
+                <div class="tabs" id="tabs">
+                    <button class="tab on" data-f="all">All</button>
+                    <button class="tab" data-f="0">Pending</button>
+                    <button class="tab" data-f="1">Preparing</button>
+                    <button class="tab" data-f="2">Completed</button>
+                </div>
+
                 <div id="list"></div>
             </section>
         </main>
     </div>
-    <script>
-        const $ = id => document.getElementById(id);
-        const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const money = (n, c) => { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: c }).format(n) } catch (e) { return n.toFixed(2) + ' ' + c } };
-        const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
-        let menu = store.get('od_menu', [{ id: 1, name: 'Margherita pizza', price: 8.5 }, { id: 2, name: 'Cheeseburger', price: 7 }, { id: 3, name: 'Caesar salad', price: 6.5 }, { id: 4, name: 'Lemonade', price: 2.5 }, { id: 5, name: 'Tiramisu', price: 4 }]);
-        let orders = store.get('od_orders', []);
-        let qty = {}, filter = 'all';
-        function total() { return menu.reduce((s, m) => s + (qty[m.id] || 0) * m.price, 0) }
-        function renderMenu() {
-            $('menu').innerHTML = menu.map(m => `<div class="item"><span class="n">${esc(m.name)}</span><span class="p">${m.price.toFixed(2)}</span>
-  <div class="qty"><button type="button" data-m="${m.id}" data-d="-1">−</button><span>${qty[m.id] || 0}</span><button type="button" data-m="${m.id}" data-d="1">+</button></div></div>`).join('') || '<div class="empty">No menu items yet</div>';
-            $('total').textContent = money(total(), $('cur').value);
-        }
-        function renderList() {
-            const done = orders.filter(o => o.status === 'delivered');
-            $('sTotal').textContent = orders.length;
-            $('sPend').textContent = orders.length - done.length;
-            $('sRev').textContent = done.reduce((s, o) => s + o.total, 0).toFixed(2);
-            const rows = orders.filter(o => filter === 'all' || o.status === filter).slice().reverse();
-            $('list').innerHTML = rows.map(o => `<article class="order ${o.status === 'delivered' ? 'done' : ''}">
-    <div class="top"><div><h3>${esc(o.name)}</h3><span class="id">#${o.id} · ${esc(o.date)}</span></div><div class="amt">${money(o.total, o.cur)}</div></div>
-    <div class="meta">${esc(o.phone || '—')} · ${esc(o.pay)}<br>${esc(o.addr || '—')}</div>
-    <ul class="lines">${o.items.map(i => `<li><span>${i.q} × ${esc(i.name)}</span><span>${money(i.q * i.price, o.cur)}</span></li>`).join('')}</ul>
-    ${o.note ? `<div class="note">${esc(o.note)}</div>` : ''}
-    <div class="act"><span class="pill ${o.status}">${o.status}</span>
-    <button class="sm" data-t="${o.id}">${o.status === 'pending' ? 'Mark delivered' : 'Reopen'}</button>
-    <button class="sm" data-x="${o.id}">Delete</button></div></article>`).join('') || '<div class="empty">No orders here yet.</div>';
-        }
-        $('menu').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = +b.dataset.m; qty[id] = Math.max(0, (qty[id] || 0) + +b.dataset.d); renderMenu() };
-        $('cur').onchange = renderMenu;
-        $('addItem').onclick = () => {
-            const n = $('newName').value.trim(), p = parseFloat($('newPrice').value);
-            if (!n || isNaN(p) || p < 0) { $('err').textContent = 'Enter an item name and a valid price.'; return }
-            $('err').textContent = ''; menu.push({ id: Date.now(), name: n, price: p }); store.set('od_menu', menu); $('newName').value = ''; $('newPrice').value = ''; renderMenu()
-        };
-        $('save').onclick = () => {
-            const name = $('name').value.trim();
-            const items = menu.filter(m => qty[m.id] > 0).map(m => ({ name: m.name, price: m.price, q: qty[m.id] }));
-            if (!name) { $('err').textContent = 'Please enter the customer’s name.'; return }
-            if (!items.length) { $('err').textContent = 'Choose at least one item.'; return }
-            $('err').textContent = '';
-            const id = (orders.reduce((m, o) => Math.max(m, o.id), 0)) + 1;
-            orders.push({ id, name, phone: $('phone').value.trim(), pay: $('pay').value, addr: $('addr').value.trim(), note: $('note').value.trim(), cur: $('cur').value, items, total: items.reduce((s, i) => s + i.q * i.price, 0), status: 'pending', date: new Date().toLocaleString() });
-            store.set('od_orders', orders);
-            ['name', 'phone', 'addr', 'note'].forEach(k => $(k).value = ''); qty = {}; renderMenu(); renderList();
-        };
-        $('list').onclick = e => {
-            const b = e.target.closest('button'); if (!b) return;
-            if (b.dataset.t) { const o = orders.find(x => x.id == b.dataset.t); o.status = o.status === 'pending' ? 'delivered' : 'pending' }
-            if (b.dataset.x) { orders = orders.filter(x => x.id != b.dataset.x) }
-            store.set('od_orders', orders); renderList()
-        };
-        $('tabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b)); renderList() };
-        renderMenu(); renderList();
-    </script>
+
+    <script src="js/app.js"></script>
 </body>
 
 </html>

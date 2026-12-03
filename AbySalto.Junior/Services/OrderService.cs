@@ -1,6 +1,7 @@
 using AbySalto.Junior.Infrastructure.Database;
 using AbySalto.Junior.Models;
 using Microsoft.EntityFrameworkCore;
+using AbySalto.Junior.DTOs;
 namespace AbySalto.Junior.Services
 
 {
@@ -14,9 +15,12 @@ namespace AbySalto.Junior.Services
         /// Retrieves all orders from the database.
         /// </summary>
         /// <returns></returns>
-        public async Task<List<Order>> GetAllOrders()
+        public async Task<List<Order>> GetOrders()
         {
-            return await _dbContext.Orders.ToListAsync();
+            return await _dbContext.Orders
+                .Include(order => order.Items)
+                .OrderByDescending(order => order.OrderTime)
+                .ToListAsync();
         }
 
         /// <summary>
@@ -27,11 +31,98 @@ namespace AbySalto.Junior.Services
         public async Task<Order?> GetOrderById(int id)
         {
             return await _dbContext.Orders.FindAsync(id);
+        }//end of GetOrderById
+
+
+
+        /// <summary>
+        /// Creates a new order in the database based on the provided request data. 
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+        public async Task<Order> CreateOrder(CreateOrderRequest request)
+        {
+            // 1. Collect the menu item IDs
+            var menuItemIds = request.Items
+                .Select(item => item.MenuItemId)
+                .Distinct()
+                .ToList();
+
+            // 2. Retrieve all selected menu items in one database query
+            var menuItems = await _dbContext.MenuItems
+                .Where(menuItem => menuItemIds.Contains(menuItem.Id))
+                .ToDictionaryAsync(menuItem => menuItem.Id);
+
+            // 3. Check that all requested menu items exist
+            if (menuItems.Count != menuItemIds.Count)
+            {
+                throw new ArgumentException("One or more menu items do not exist.");
+            }
+
+            // 4. Create the order items using database information
+            var orderItems = request.Items.Select(item =>
+            {
+                var menuItem = menuItems[item.MenuItemId];
+
+                return new OrderItem
+                {
+                    MenuItemId = menuItem.Id,
+                    ItemName = menuItem.Name,
+                    Quantity = item.Quantity,
+                    Price = menuItem.Price
+                };
+            }).ToList();
+
+            // 5. Calculate the order total
+            var totalAmount = orderItems.Sum(item => item.TotalPrice);
+
+            // 6. Create the order
+            var order = new Order
+            {
+                CustomerName = request.CustomerName,
+                PaymentMethod = request.PaymentMethod,
+                DeliveryAddress = request.DeliveryAddress,
+                ContactPhone = request.ContactPhone,
+                Note = request.Note,
+                Items = orderItems,
+                Currency = Currency.EUR,
+                Status = OrderStatus.Pending,
+                OrderTime = DateTime.UtcNow,
+                TotalAmount = totalAmount
+            };
+
+            // 7. Save the order and its items
+            _dbContext.Orders.Add(order);
+
+            await _dbContext.SaveChangesAsync();
+
+            return order;
+        }//end of CreateOrder
+
+
+        public async Task<Order?> UpdateOrderStatus(
+    int id, UpdateOrderStatusRequest request)
+        {
+            var order = await _dbContext.Orders.FindAsync(id);
+
+            if (order == null)
+                return null;
+
+            order.Status = request.Status;
+
+            await _dbContext.SaveChangesAsync();
+
+            return order;
         }
 
-
-
-
+        public async Task<List<Order>> GetOrdersSortedByTotal()
+        {
+            return await _dbContext.Orders
+                .Include(order => order.Items)
+                .OrderBy(order => order.TotalAmount)
+                .ToListAsync();
+        }
         // TO-DO - Implement methods for order management (e.g., CreateOrder, GetOrderById, UpdateOrderStatus, etc.)
 
     }
