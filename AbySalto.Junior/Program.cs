@@ -1,6 +1,7 @@
 
 using AbySalto.Junior.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
+using AbySalto.Junior.Services;
 using Microsoft.OpenApi.Models;
 
 namespace AbySalto.Junior
@@ -13,7 +14,7 @@ namespace AbySalto.Junior
 
             builder.Services.AddControllers();
             builder.Services.AddOpenApi();
-
+            builder.Services.AddScoped<MenuItemService>();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
             {
