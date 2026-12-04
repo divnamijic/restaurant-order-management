@@ -23,16 +23,5 @@ namespace AbySalto.Junior.Services
             return await _dbContext.MenuItems.AsNoTracking().ToListAsync();
 
         }//end of GetMenuItems
-
-        /// <summary>
-        /// Retrieves a menu item by its ID from the database.
-        /// </summary>
-        /// <param name="id">The ID of the menu item to retrieve.</param>
-        /// <returns>The menu item with the specified ID, or null if not found.</returns>
-        public async Task<MenuItem?> GetMenuItemById(int id)
-        {
-            return await _dbContext.MenuItems.FindAsync(id);
-        }//end of GetMenuItemById
-
     }//enf of MenuItemService
 }
