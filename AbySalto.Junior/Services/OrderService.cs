@@ -88,7 +88,7 @@ namespace AbySalto.Junior.Services
                 Items = orderItems,
                 Currency = Currency.EUR,
                 Status = OrderStatus.Pending,
-                OrderTime = DateTime.UtcNow,
+                OrderTime = DateTime.Now,
                 TotalAmount = totalAmount
             };
 
@@ -114,17 +114,25 @@ namespace AbySalto.Junior.Services
             await _dbContext.SaveChangesAsync();
 
             return order;
-        }
+        }//end of UpdateOrderStatus
 
-        public async Task<List<Order>> GetOrdersSortedByTotal()
+
+        public async Task<List<Order>> GetSortedOrders(string sortBy)
         {
-            return await _dbContext.Orders
+            var query = _dbContext.Orders
                 .Include(order => order.Items)
-                .OrderBy(order => order.TotalAmount)
-                .ToListAsync();
+                .AsQueryable();
+
+            query = sortBy switch
+            {
+                "highest" => query.OrderByDescending(order => order.TotalAmount),
+                "lowest" => query.OrderBy(order => order.TotalAmount),
+                _ => query.OrderByDescending(order => order.OrderTime)
+            };
+
+            return await query.ToListAsync();
         }
-        // TO-DO - Implement methods for order management (e.g., CreateOrder, GetOrderById, UpdateOrderStatus, etc.)
 
-    }
 
-}
+    }//end of OrderService
+}//end of namespace

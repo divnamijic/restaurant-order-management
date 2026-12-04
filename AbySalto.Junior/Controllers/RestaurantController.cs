@@ -67,14 +67,14 @@ namespace AbySalto.Junior.Controllers
             }
             return Ok(order);
         }//end of UpdateOrderStatus
-
-        [HttpGet("orders/sorted-by-total")]
-        public async Task<ActionResult<IEnumerable<Order>>> GetOrdersSortedByTotal()
+        [HttpGet("orders/sorted")]
+        public async Task<ActionResult<IEnumerable<Order>>> GetSortedOrders(
+            [FromQuery] string sortBy = "newest")
         {
-            var orders = await _orderService.GetOrdersSortedByTotal();
+            var orders = await _orderService.GetSortedOrders(sortBy);
             return Ok(orders);
-        }
+        }//end of GetSortedOrders
 
-    }
+    }//end of RestaurantController
 
-}
+}//end of namespace
