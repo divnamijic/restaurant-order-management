@@ -1,7 +1,7 @@
 namespace AbySalto.Junior.Models
 {
 
-public enum PaymentMethod
+    public enum PaymentMethod
     {
         Cash,
         CreditCard,
