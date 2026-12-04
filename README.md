@@ -51,7 +51,23 @@ MySQL Workbench is optional. It is only a graphical tool for inspecting the data
 ## Database Setup
 
 1. Start your MariaDB server.
-2. Connect to MariaDB using your preferred database tool.
+
+If you're using macOS with Homebrew, run:
+
+```bash
+brew services start mariadb
+```
+
+2. Connect to MariaDB using your preferred database tool (e.g. MySQL Workbench or Terminal).
+
+If you're using macOS with Homebrew, you can connect through Terminal with:
+
+```bash
+mariadb -u root -p
+```
+
+Enter your MariaDB password when prompted.
+
 3. Create the database:
 
 ```sql
@@ -68,7 +84,7 @@ CREATE DATABASE RestaurantOrderManagement;
 }
 ```
 
-Replace `YOUR_PASSWORD` with your local MariaDB password.
+Replace `YOUR_PASSWORD` with your MariaDB password. Do not commit actual database credentials to GitHub.
 
 5. From the project directory (`AbySalto.Junior`), apply the existing Entity Framework migrations:
 
@@ -77,6 +93,16 @@ dotnet ef database update
 ```
 
 This creates the required database tables and inserts the initial menu items.
+
+**Troubleshooting (macOS with Homebrew):**
+
+If Terminal returns `command not found: mariadb`, try connecting using the full executable path:
+
+```bash
+$(brew --prefix mariadb)/bin/mariadb -u root -p
+```
+
+This automatically finds the MariaDB installation path instead of relying on a hardcoded path specific to one computer.
 
 ## Running the Application
 
