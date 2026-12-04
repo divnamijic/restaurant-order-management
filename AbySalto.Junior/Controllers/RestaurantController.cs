@@ -67,6 +67,7 @@ namespace AbySalto.Junior.Controllers
             }
             return Ok(order);
         }//end of UpdateOrderStatus
+
         [HttpGet("orders/sorted")]
         public async Task<ActionResult<IEnumerable<Order>>> GetSortedOrders(
             [FromQuery] string sortBy = "newest")

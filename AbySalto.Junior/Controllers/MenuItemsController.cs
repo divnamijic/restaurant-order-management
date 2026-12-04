@@ -27,21 +27,6 @@ namespace AbySalto.Junior.Controllers
         }//end of GetMenuItems
 
 
-        /// <summary>
-        /// Retrieves a menu item by its ID from the database.  
-        /// </summary>
-        /// <param name="id">The ID of the menu item to retrieve.</param>
-        /// <returns>The requested MenuItem, or null if it doesn't exist.</returns>
-        [HttpGet("{id}")]
-        public async Task<ActionResult<MenuItem>> GetMenuItemById(int id)
-        {
-            var menuItem = await _menuItemService.GetMenuItemById(id);
-            if (menuItem == null)
-            {
-                return NotFound();
-            }
-            return Ok(menuItem);
-        }//end of GetMenuItemById
 
 
     }//end of MenuItemsController
