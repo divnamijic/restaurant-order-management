@@ -59,6 +59,8 @@ namespace AbySalto.Junior.Services
             {
                 throw new ArgumentException("One or more menu items do not exist.");
             }
+            if (!Enum.IsDefined(typeof(Currency), request.Currency))
+                throw new ArgumentException("Invalid currency.");
 
             // 4. Create the order items using database information
             var orderItems = request.Items.Select(item =>
@@ -86,7 +88,7 @@ namespace AbySalto.Junior.Services
                 ContactPhone = request.ContactPhone,
                 Note = request.Note,
                 Items = orderItems,
-                Currency = Currency.EUR,
+                Currency = request.Currency,
                 Status = OrderStatus.Pending,
                 OrderTime = DateTime.Now,
                 TotalAmount = totalAmount
